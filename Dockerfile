@@ -9,7 +9,7 @@ ADD --checksum=sha256:e6edbf380ee2299be4cde0f5b8f7183529a8963916637896dd6b3ac71a
 FROM pnpm-${BUILDARCH} AS pnpm
 
 # ---- web: build the Svelte SPA (Vite writes to /src/internal/webui/dist) ----
-FROM --platform=$BUILDPLATFORM node:24.22.3-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530 AS web
+FROM --platform=$BUILDPLATFORM node:24.23.0-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f AS web
 COPY --from=pnpm /pnpm.tar.gz /tmp/pnpm.tar.gz
 RUN mkdir /opt/pnpm && tar -xzf /tmp/pnpm.tar.gz -C /opt/pnpm && ln -s /opt/pnpm/pnpm /usr/local/bin/pnpm && rm /tmp/pnpm.tar.gz
 WORKDIR /src/web
