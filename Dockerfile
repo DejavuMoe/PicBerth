@@ -9,7 +9,7 @@ ADD --checksum=sha256:e6edbf380ee2299be4cde0f5b8f7183529a8963916637896dd6b3ac71a
 FROM pnpm-${BUILDARCH} AS pnpm
 
 # ---- web: build the Svelte SPA (Vite writes to /src/internal/webui/dist) ----
-FROM --platform=$BUILDPLATFORM node:24.22.3-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530 AS web
+FROM --platform=$BUILDPLATFORM node:24.24.0-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8 AS web
 COPY --from=pnpm /pnpm.tar.gz /tmp/pnpm.tar.gz
 RUN mkdir /opt/pnpm && tar -xzf /tmp/pnpm.tar.gz -C /opt/pnpm && ln -s /opt/pnpm/pnpm /usr/local/bin/pnpm && rm /tmp/pnpm.tar.gz
 WORKDIR /src/web
@@ -20,7 +20,7 @@ COPY web/ ./
 RUN pnpm build
 
 # ---- build: static Go binary with the SPA embedded ----
-FROM --platform=$BUILDPLATFORM golang:1.27.4-bookworm@sha256:ce59b41415e2524ae99926fe1f37ce48ba8c194dcbd2a56a65436cdcefa2bd34 AS build
+FROM --platform=$BUILDPLATFORM golang:1.27.5-bookworm@sha256:d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
