@@ -13,7 +13,7 @@
 - **默认安全基线**：默认仅监听本地回环地址 `127.0.0.1:12433`；图片格式由内容判定，不信任扩展名，拒绝 SVG。网页初始化要求服务器日志中的一次性代码，也可通过离线 CLI 创建管理员；内置 CSP、速率限制与 Argon2id 密码哈希。
 - **备份与校验**：内置一致性快照与数据校验，检查发现缺失或损坏文件时会标记相关图片；数据可通过快照在支持的平台之间迁移。
 
-本页对应 `v0.0.3`。各版本的变更见 [GitHub Releases](https://github.com/dejavumoe/picberth/releases)。
+本页对应 `v0.0.4`。各版本的变更见 [GitHub Releases](https://github.com/dejavumoe/picberth/releases)。
 
 ---
 
@@ -40,7 +40,7 @@ echo 'your-secure-password' | picberth admin create --username admin --password-
 
 ## Docker 部署
 
-发布镜像为 `ghcr.io/dejavumoe/picberth:v0.0.3`。镜像基于 `gcr.io/distroless/static-debian13:nonroot`，以 UID/GID `65532:65532` 运行，不含 shell。下面两个 Compose 示例都以只读根文件系统运行，并在 `/tmp` 挂载 tmpfs 供 SQLite 存放临时文件。
+发布镜像为 `ghcr.io/dejavumoe/picberth:v0.0.4`。镜像基于 `gcr.io/distroless/static-debian13:nonroot`，以 UID/GID `65532:65532` 运行，不含 shell。下面两个 Compose 示例都以只读根文件系统运行，并在 `/tmp` 挂载 tmpfs 供 SQLite 存放临时文件。
 
 ### 使用宿主机目录的 Compose 示例
 
@@ -57,7 +57,7 @@ sudo chown 65532:65532 data
 ```yaml
 services:
   picberth:
-    image: ghcr.io/dejavumoe/picberth:v0.0.3
+    image: ghcr.io/dejavumoe/picberth:v0.0.4
     ports:
       - "127.0.0.1:12433:12433"
     environment:
@@ -279,14 +279,14 @@ linux-task.ps1 -Mode build -Project <项目路径> -Command 'export PATH="$HOME/
 每次发布前先做演练。演练执行完整 CI，构建四个平台的压缩包和双架构容器，不创建标签、不发布 Release、不推送镜像：
 
 ```sh
-gh workflow run release.yml --ref master -f version=v0.0.3
+gh workflow run release.yml --ref master -f version=v0.0.4
 ```
 
 正式发布时，更新 `web/package.json`、`internal/buildinfo/buildinfo.go`、`Dockerfile`、`.github/actions/native-image/action.yml` 与 `internal/httpapi/openapi.json` 中的版本（不一致时 `go test ./cmd/picberth` 会失败），确认目标提交已在 `master` 上且 CI、CodeQL、Scorecard 与演练全部成功，然后推送附注标签：
 
 ```sh
-git tag -a v0.0.3 <verified-commit-sha> -m "PicBerth v0.0.3"
-git push origin v0.0.3
+git tag -a v0.0.4 <verified-commit-sha> -m "PicBerth v0.0.4"
+git push origin v0.0.4
 ```
 
 标签触发发布：创建带自动生成说明的 GitHub Release，并推送镜像 `ghcr.io/dejavumoe/picberth:<tag>`。不发布 `latest` 或缩写版本别名，也不覆写已有标签：镜像标签已存在且内容不同时，发布会停止。发布运行中途失败时，使用“Re-run failed jobs”继续，该次运行已构建的镜像会被复用。
