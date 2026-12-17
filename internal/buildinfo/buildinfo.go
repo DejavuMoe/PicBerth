@@ -5,7 +5,7 @@ package buildinfo
 import "runtime"
 
 var (
-	Version = "v0.0.3-dev"
+	Version = "v0.0.4-dev"
 	Commit  = "unknown"
 )
 

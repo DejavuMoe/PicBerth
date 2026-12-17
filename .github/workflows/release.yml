@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Version to rehearse without publishing (for example v0.0.3)
+        description: Version to rehearse without publishing (for example v0.0.4)
         required: true
-        default: v0.0.3
+        default: v0.0.4
         type: string
 
 permissions:

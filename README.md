@@ -13,7 +13,7 @@ A personal self-hosted image hosting service designed for a single administrator
 - **Security defaults**: Listens on loopback `127.0.0.1:12433` by default; identifies image formats from content, ignores filename extensions, and rejects SVG. Web setup requires the one-time code in the server logs; an offline CLI can also create the administrator. CSP, rate limits, and Argon2id password hashing are built in.
 - **Backups and integrity checks**: Consistent snapshots and integrity checks flag images with missing or damaged files. Snapshots can move data between supported platforms.
 
-This page covers `v0.0.3`. Changes for each version are listed in [GitHub Releases](https://github.com/dejavumoe/picberth/releases).
+This page covers `v0.0.4`. Changes for each version are listed in [GitHub Releases](https://github.com/dejavumoe/picberth/releases).
 
 ---
 
@@ -40,7 +40,7 @@ Then configure your reverse proxy (Caddy or Nginx) to forward public traffic to 
 
 ## Docker Deployment
 
-The release image is `ghcr.io/dejavumoe/picberth:v0.0.3`. It uses `gcr.io/distroless/static-debian13:nonroot`, runs as UID/GID `65532:65532`, and contains no shell. Both Compose examples below run it with a read-only root filesystem and a tmpfs at `/tmp` for SQLite temporary files.
+The release image is `ghcr.io/dejavumoe/picberth:v0.0.4`. It uses `gcr.io/distroless/static-debian13:nonroot`, runs as UID/GID `65532:65532`, and contains no shell. Both Compose examples below run it with a read-only root filesystem and a tmpfs at `/tmp` for SQLite temporary files.
 
 ### Compose with a host directory
 
@@ -57,7 +57,7 @@ Save this as `compose.yaml`:
 ```yaml
 services:
   picberth:
-    image: ghcr.io/dejavumoe/picberth:v0.0.3
+    image: ghcr.io/dejavumoe/picberth:v0.0.4
     ports:
       - "127.0.0.1:12433:12433"
     environment:
@@ -279,14 +279,14 @@ linux-task.ps1 -Mode build -Project <project-path> -Command 'export PATH="$HOME/
 Run a rehearsal before every release. It runs the full CI and builds the four platform archives and both container architectures without creating a tag, a release or a pushed image:
 
 ```sh
-gh workflow run release.yml --ref master -f version=v0.0.3
+gh workflow run release.yml --ref master -f version=v0.0.4
 ```
 
 To release, update the version in `web/package.json`, `internal/buildinfo/buildinfo.go`, `Dockerfile`, `.github/actions/native-image/action.yml` and `internal/httpapi/openapi.json` (`go test ./cmd/picberth` fails when they disagree), confirm that CI, CodeQL, Scorecard and the rehearsal succeeded for the target commit on `master`, then push an annotated tag:
 
 ```sh
-git tag -a v0.0.3 <verified-commit-sha> -m "PicBerth v0.0.3"
-git push origin v0.0.3
+git tag -a v0.0.4 <verified-commit-sha> -m "PicBerth v0.0.4"
+git push origin v0.0.4
 ```
 
 The tag publishes the GitHub Release with generated notes and the image `ghcr.io/dejavumoe/picberth:<tag>`. No `latest` or shortened version alias is published, and an existing tag is never overwritten: publishing stops when the image tag already exists with different content. If a release run fails part-way, use "Re-run failed jobs"; the images already built for that run are reused.
