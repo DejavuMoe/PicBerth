@@ -102,8 +102,9 @@ Project skills live in `.agents/skills/`.
 
 ## Git commits
 
-Every commit message must end with this exact line as its sole `Co-Authored-By` trailer.
-
-```text
-Co-Authored-By: Codex with DeepSeek v4.1 Flash (1M context) <noreply@openai.com>
-```
+- Do not add AI or agent attribution trailers (`Co-Authored-By`, `Generated with`, etc.) for coding
+  assistants or models (such as Claude, Codex, DeepSeek, Gemini, Copilot, Cursor, OpenAI, Anthropic or
+  Antigravity).
+- Only include `Co-Authored-By` trailers for genuine non-agent contributors (such as human collaborators or
+  `dependabot[bot]`).
+- Enable the repository commit hook once per clone with `git config core.hooksPath .githooks`.

@@ -1,0 +1,42 @@
+#!/bin/sh
+set -eu
+
+message=${1:-}
+if [ ! -r "$message" ]; then
+  printf 'commit-msg: cannot read commit message file: %s\n' "$message" >&2
+  exit 1
+fi
+
+comment=$(git config --get core.commentString || git config --get core.commentChar || printf '#')
+if [ "$comment" = auto ]; then
+  comment='#'
+fi
+
+bad=$(awk -v comment="$comment" '
+  {
+    sub(/\r$/, "")
+    if ($0 == comment " ------------------------ >8 ------------------------") exit
+    if (index($0, comment) == 1) next
+
+    lower = tolower($0)
+
+    if (lower ~ /^[[:space:]]*co-authored-by[[:space:]]*:/) {
+      if (lower ~ /(@anthropic\.com|@openai\.com|@claude\.ai|@cursor\.(sh|com)|@deepseek\.com|@aider\.chat|@cognition\.ai|@codeium\.com|@windsurf\.ai|copilot@github\.com)/ ||
+          lower ~ /(^|[^[:alnum:]])(claude|codex|deepseek|anthropic|openai|chatgpt|gpt-[0-9]|gemini|antigravity|copilot|cursor|windsurf|devin|aider|cline|opencode|ampcode|grok|qwen|kimi|minimax)([^[:alnum:]]|$)/) {
+        print "  " $0
+      }
+    } else if (lower ~ /^[[:space:]]*([^[:alnum:][:space:]]+[[:space:]]*)?generated[[:space:]]+(with|by)[[:space:]]+.*(claude|codex|deepseek|anthropic|openai|chatgpt|gemini|antigravity|copilot|cursor|windsurf|devin|aider|cline|ai|agent)/) {
+      print "  " $0
+    }
+  }
+' "$message")
+
+if [ -n "$bad" ]; then
+  cat >&2 <<EOF
+commit-msg: AI/agent attribution lines are not allowed in commit messages:
+$bad
+
+Remove AI/agent Co-Authored-By or Generated-with lines. Only genuine non-agent co-authors are permitted.
+EOF
+  exit 1
+fi
